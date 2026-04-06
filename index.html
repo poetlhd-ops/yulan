@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Template Detail Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #050505;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #fff;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+    .phone {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 38px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 14% 8%, rgba(114, 98, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 88% 18%, rgba(65, 213, 159, 0.08), transparent 20%),
+        linear-gradient(180deg, #070707 0%, #0a0a0b 48%, #050505 100%);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .noise {
+      position: absolute;
+      inset: 0;
+      opacity: 0.04;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 3px 3px;
+      mix-blend-mode: overlay;
+    }
+    .screen {
+      position: relative;
+      z-index: 2;
+      height: 844px;
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0.95;
+      margin-bottom: 10px;
+    }
+    .dynamic {
+      width: 122px;
+      height: 34px;
+      border-radius: 999px;
+      background: #111214;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: rgba(255,255,255,0.96);
+    }
+
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .account {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 28% 34%, rgba(255,255,255,0.9), transparent 18%),
+        conic-gradient(from 30deg, #fff 0 18%, transparent 18% 36%, #fff 36% 52%, transparent 52% 69%, #fff 69% 86%, transparent 86% 100%);
+      opacity: 0.95;
+    }
+    .account-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.96);
+    }
+    .more-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: rgba(255,255,255,0.92);
+      font-size: 26px;
+    }
+
+    .story-progress {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+    .story-progress span {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+    }
+    .story-progress span.active {
+      background: rgba(255,255,255,0.96);
+    }
+
+    .preview-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 2px;
+      padding-bottom: 10px;
+    }
+    .preview-card {
+      position: relative;
+      width: 100%;
+      max-width: 354px;
+      height: 500px;
+      border-radius: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01)),
+        linear-gradient(180deg, #121214 0%, #0b0b0d 100%);
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 26px 50px rgba(0,0,0,0.28);
+    }
+
+    .mode-label {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(7,7,9,0.56);
+      border: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.94);
+    }
+
+    .save-btn {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(8,8,10,0.52);
+      border: 1px solid rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      color: rgba(255,255,255,0.96);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .scrap-scene {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, #d8e1ef 0%, #aabbd1 34%, #8399af 42%, #607a92 48%, #4a647c 55%, #567796 66%, #7a9bb2 76%, #a0bac8 84%, #c4d3d9 100%);
+    }
+    .scrap-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 72% 10%, rgba(255,255,255,0.28), transparent 12%),
+        radial-gradient(circle at 82% 16%, rgba(255,255,255,0.16), transparent 7%),
+        linear-gradient(180deg, rgba(255,255,255,0.08), transparent 32%);
+    }
+    .sea {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46%;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)),
+        linear-gradient(180deg, #294760 0%, #3d6481 24%, #688ca0 44%, #98b4bc 66%, #c8d3d7 100%);
+    }
+    .foam {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: 10%;
+      height: 18%;
+      background:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,0.65), transparent 18%),
+        radial-gradient(circle at 45% 20%, rgba(255,255,255,0.75), transparent 15%),
+        radial-gradient(circle at 62% 50%, rgba(255,255,255,0.6), transparent 18%),
+        radial-gradient(circle at 84% 30%, rgba(255,255,255,0.7), transparent 16%);
+      filter: blur(14px);
+      opacity: 0.7;
+    }
+
+    .paper-edge-left,
+    .paper-edge-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255,255,255,0.82), transparent 56%);
+      filter: blur(0.3px);
+      opacity: 0.9;
+    }
+    .paper-edge-left {
+      left: -3px;
+      clip-path: polygon(10% 0,100% 0,92% 8%,100% 16%,90% 24%,100% 32%,88% 40%,100% 48%,88% 56%,100% 64%,92% 72%,100% 80%,90% 88%,100% 100%,10% 100%,0 92%,8% 84%,0 76%,10% 68%,0 60%,8% 52%,0 44%,10% 36%,0 28%,8% 20%,0 12%);
+    }
+    .paper-edge-right {
+      right: -3px;
+      clip-path: polygon(0 0,90% 0,100% 10%,92% 18%,100% 26%,90% 34%,100% 42%,88% 50%,100% 58%,90% 66%,100% 74%,90% 82%,100% 90%,90% 100%,0 100%,8% 92%,0 84%,10% 76%,0 68%,12% 60%,0 52%,8% 44%,0 36%,10% 28%,0 20%,8% 12%);
+    }
+
+    .polaroid {
+      position: absolute;
+      background: #fbf9f4;
+      padding: 10px 10px 30px;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.14);
+    }
+    .p-top-left {
+      left: 40px;
+      top: 96px;
+      width: 138px;
+      height: 166px;
+    }
+    .p-top-right {
+      right: 40px;
+      top: 96px;
+      width: 138px;
+      height: 166px;
+    }
+    .p-bottom-left {
+      left: 40px;
+      top: 292px;
+      width: 138px;
+      height: 166px;
+    }
+    .p-bottom-right {
+      right: 40px;
+      top: 292px;
+      width: 138px;
+      height: 166px;
+    }
+
+    .polaroid .img {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 70% 18%, rgba(255,255,255,0.18), transparent 12%),
+        linear-gradient(180deg, #d6d9db 0%, #8fb1c8 100%);
+    }
+    .img.food {
+      background:
+        radial-gradient(circle at 28% 32%, rgba(255,255,255,0.16), transparent 14%),
+        linear-gradient(180deg, #d6dbd7 0%, #c8c4b9 100%);
+    }
+    .img.outfit {
+      background:
+        radial-gradient(circle at 62% 22%, rgba(242,206,174,0.85) 0 9%, transparent 10%),
+        linear-gradient(180deg, #83b8df 0%, #6e9e58 36%, #6d6a4f 100%);
+    }
+    .img.beach {
+      background:
+        radial-gradient(circle at 50% 72%, rgba(28,28,28,0.88) 0 14%, transparent 15%),
+        linear-gradient(180deg, #dadada 0%, #8d8d8d 100%);
+      filter: grayscale(1);
+    }
+    .img.hotel {
+      background:
+        linear-gradient(180deg, #9fd2f1 0%, #5aa5d4 36%, #e5e4dc 36%, #ddd7cd 56%, #7ad6ef 56%, #52bddc 100%);
+    }
+    .caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      text-align: center;
+      font-size: 10px;
+      color: #222;
+      font-weight: 700;
+      font-family: "Comic Sans MS", "Marker Felt", cursive;
+      letter-spacing: 0.02em;
+    }
+
+    .sticky-note {
+      position: absolute;
+      left: 50%;
+      top: 214px;
+      width: 136px;
+      height: 126px;
+      transform: translateX(-50%) rotate(8deg);
+      background: #f1e170;
+      color: #221b0f;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+      z-index: 2;
+    }
+    .sticky-note::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -12px;
+      width: 72px;
+      height: 20px;
+      transform: translateX(-50%) rotate(-9deg);
+      background: rgba(233, 223, 193, 0.54);
+      backdrop-filter: blur(2px);
+    }
+    .sticky-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.1;
+      font-weight: 800;
+      font-family: "Comic Sans MS", "Marker Felt", cursive;
+    }
+
+    .bottom-progress {
+      margin-top: 2px;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.54);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .single-action {
+      width: 100%;
+      height: 56px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #f3c28d 0%, #efba80 100%);
+      color: #16120d;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      box-shadow: 0 14px 28px rgba(239,186,128,0.18);
+      margin-bottom: 12px;
+    }
+
+    .bottom-actions {
+      margin-top: 10px;
+      padding-top: 18px;
+    }    .tip {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255,255,255,0.46);
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .phone { width: 100%; border-radius: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="noise"></div>
+    <div class="screen">
+      <div class="status">
+        <div>19:24</div>
+        <div class="dynamic"></div>
+        <div>◔◔◔</div>
+      </div>
+
+      <div class="header">
+        <div class="icon-btn">‹</div>
+        <div class="title">Template</div>
+        <div></div>
+      </div>
+
+      <div class="account-row">
+        <div class="account">
+          <div class="brand-mark"></div>
+          <div class="account-name">crsel.app</div>
+        </div>
+        <div class="more-btn">⋯</div>
+      </div>
+
+      <div class="preview-wrap">
+        <div class="preview-card">
+          <div class="mode-label">✦ Template Preview</div>
+          <div class="save-btn">♡</div>
+
+          <div class="scrap-scene"></div>
+          <div class="sea"></div>
+          <div class="foam"></div>
+          <div class="paper-edge-left"></div>
+          <div class="paper-edge-right"></div>
+
+          <div class="polaroid p-top-left">
+            <div class="img food"></div>
+            <div class="caption">food</div>
+          </div>
+
+          <div class="polaroid p-top-right">
+            <div class="img outfit"></div>
+            <div class="caption">outfits</div>
+          </div>
+
+          <div class="polaroid p-bottom-left">
+            <div class="img beach"></div>
+            <div class="caption">beaches</div>
+          </div>
+
+          <div class="polaroid p-bottom-right">
+            <div class="img hotel"></div>
+            <div class="caption">hotels</div>
+          </div>
+
+          <div class="sticky-note">
+            <div class="sticky-text">Greece<br>2025</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-actions">
+        <div class="story-progress bottom-progress">
+          <span class="active"></span>
+          <span class="active"></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="progress-meta">
+          <span>02 / 08</span>
+          <span>Tap to preview more</span>
+        </div>
+        <div class="single-action">Use Template</div>
+        <div class="tip">展示页只负责预览模板与进入编辑器，重编辑动作放到下一页。</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
